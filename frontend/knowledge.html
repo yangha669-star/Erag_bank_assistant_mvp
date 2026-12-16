@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>知识库管理 | 银行知识问答</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#272b36;background:#f6f7fa}
+body{max-width:760px;margin:40px auto;padding:0 18px}
+section{background:white;border:1px solid #e2e4eb;border-radius:16px;padding:24px;margin:22px 0}
+a{color:#99202c} button{background:#962432;border:0;color:white;border-radius:8px;padding:10px 14px;margin:10px 6px 0 0;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait} li{overflow-wrap:anywhere;margin:10px 0} #message{min-height:1.5em} .hint{color:#565e71}
+#search {scroll-margin-top:16px}
+#search-form {display:flex;gap:8px;flex-wrap:wrap}
+#search-form input {flex:1;min-width:180px;padding:10px;border:1px solid #aeb6c5;border-radius:8px;font:inherit}
+#search-form button {margin:0}
+#search-results {padding-left:22px}
+#search-results li {padding-bottom:12px;border-bottom:1px solid #e2e4eb}
+#search-results p {line-height:1.55;margin:5px 0}
+#search-results mark {background:#ffebba;color:inherit}
+#search-results .excerpt {white-space:pre-line}
+#search-suggestions button {margin-top:0}
+</style></head>
+<body>
+<a href="./">返回银行问答</a>
+<h1>知识库管理</h1>
+<p class="hint">课程演示。仅上传公开资料，请勿上传客户信息、账号、密码或内部文档。</p>
+<section id="search" aria-labelledby="search-title">
+<h2 id="search-title">官方知识检索</h2>
+<p class="hint">直接检索已入库资料的标题和正文，不调用大模型。多个关键词用空格分开，例如「信用报告 异议」。</p>
+<form id="search-form" role="search">
+  <input id="search-query" type="search" maxlength="120" required aria-label="资料关键词" placeholder="例如：住房贷款、征信、屏幕共享">
+  <button id="search-submit" type="submit">搜资料</button>
+</form>
+<p id="search-status" role="status" aria-live="polite"></p>
+<div id="search-suggestions" hidden>
+  <button type="button">信用报告</button>
+  <button type="button">提前支取</button>
+</div>
+<ol id="search-results"></ol>
+</section>
+<section><h2>导入文档</h2>
+<p>支持格式以文档解析器为准；每批最多 8 份，每份不超过 16 MiB。同名文档不会覆盖。</p>
+<input id="files" type="file" multiple aria-label="选择公开资料">
+<div><button id="upload">上传文档</button><button id="ingest">重建索引</button></div>
+<p id="message" role="status" aria-live="polite"></p></section>
+<section><h2>已上传文档</h2><p id="health">正在读取本地知识库状态</p><ul id="documents"></ul></section>
+<script type="module">
+import { safeSourceUrl } from './src/sources.js';
+const api = 'http://127.0.0.1:8000';
+const el = id => document.getElementById(id);
+async function request(path, options){
+  let response;
+  try {
+    response = await fetch(api + path, options);
+  } catch {
+    throw new Error('无法连接本地服务，请确认后端已启动后重试。');
+  }
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(typeof body.detail === 'string' ? body.detail : '请求失败，请核对文件格式或后端日志');
+  return body;
+}
+el('search-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const input = el('search-query');
+  const q = input.value.trim();
+  const status = el('search-status'), list = el('search-results'), button = el('search-submit');
+  const suggestions = el('search-suggestions');
+  if (button.disabled) return;
+  suggestions.hidden = true;
+  list.replaceChildren();
+  if (!q) { status.textContent = '请输入关键词。'; el('search-query').focus(); return; }
+  button.disabled = true;
+  input.readOnly = true;
+  status.textContent = '正在查询…';
+  try {
+    const data = await request('/api/search?' + new URLSearchParams({q,limit:'20'}),
+      {signal: AbortSignal.timeout(10000)});
+    const terms = q.split(/[\s,，、;；]+/).filter(Boolean);
+    const items = data.results.map(item => {
+      const li = document.createElement('li');
+      const title = document.createElement('strong');
+      title.textContent = item.source;
+      const meta = document.createElement('p');
+      meta.className = 'hint';
+      meta.textContent = [item.institution, item.category, item.publish_date, item.document_status,
+        '片段 ' + item.chunk_id].filter(Boolean).join(' · ');
+      const excerpt = document.createElement('p');
+      excerpt.className = 'excerpt';
+      appendHighlighted(excerpt, item.excerpt, terms);
+      li.append(title, meta, excerpt);
+      const url = safeSourceUrl(item.source_url);
+      if (url) {
+        const link = document.createElement('a');
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = '查看官方原文（新窗口）';
+        li.append(link);
+      }
+      return li;
+    });
+    list.replaceChildren(...items);
+    status.textContent = items.length ? '显示 ' + items.length + ' 个匹配片段（最多 20 个）。'
+      : '没有找到匹配片段。可删掉一个词、改用业务名称，或试搜下面的关键词。';
+    suggestions.hidden = items.length > 0;
+  } catch(error) {
+    status.textContent = '检索未完成：' + error.message;
+  } finally {
+    button.disabled = false;
+    input.readOnly = false;
+  }
+});
+function appendHighlighted(element, text, terms) {
+  const escaped = terms.map(term => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  if (!escaped.length) { element.textContent = text; return; }
+  const matches = new RegExp('(' + escaped.join('|') + ')', 'gi');
+  text.split(matches).forEach((part, index) => {
+    if (index % 2 === 0) {
+      element.append(part);
+    } else {
+      const mark = document.createElement('mark');
+      mark.textContent = part;
+      element.append(mark);
+    }
+  });
+}
+if (location.hash === '#search') {
+  requestAnimationFrame(() => el('search-query').focus({preventScroll:true}));
+}
+el('search-suggestions').addEventListener('click', event => {
+  if (!event.target.matches('button')) return;
+  el('search-query').value = event.target.textContent;
+  el('search-form').requestSubmit();
+});
+async function refresh(){
+  const [status, result] = await Promise.all([request('/health'),request('/api/documents')]);
+  el('health').textContent = status.index_ready ? '现有索引：'+status.chunks+' 个片段' : '索引尚未建立';
+  const list = result.documents.map(doc => {
+    const li = document.createElement('li');
+    li.textContent = doc.name + ' · ' + Math.ceil(doc.bytes/1024) + ' KB';
+    return li;
+  });
+  el('documents').replaceChildren(...list);
+}
+async function run(action, waiting){
+  el('upload').disabled = el('ingest').disabled = true;
+  el('message').textContent = waiting;
+  try { el('message').textContent = await action(); await refresh(); }
+  catch (error) { el('message').textContent = error.message; }
+  finally { el('upload').disabled = el('ingest').disabled = false; }
+}
+el('upload').onclick = () => run(async () => {
+  const selected = [...el('files').files];
+  if (!selected.length || selected.length > 8) throw new Error('请选择 1–8 份文档');
+  if (selected.some(file => file.size < 1 || file.size > 16*1024*1024)) throw new Error('文件为空或超过 16 MiB');
+  const body = new FormData();
+  for (const file of selected) body.append('files',file);
+  const data = await request('/api/upload',{method:'POST',body});
+  el('files').value = '';
+  return '已上传 '+data.uploaded.length+' 份。点击「重建索引」让它们参与问答。';
+},'正在上传…');
+el('ingest').onclick = () => run(async () => {
+  const data = await request('/api/ingest',{method:'POST'});
+  return '索引已更新，共 '+data.chunks_indexed+' 个片段。';
+},'正在重建索引，请勿关闭页面…');
+refresh().catch(() => { el('health').textContent = '无法连接本地后端，请检查 8000 端口的服务是否已经启动。'; });
+</script>
+</body></html>

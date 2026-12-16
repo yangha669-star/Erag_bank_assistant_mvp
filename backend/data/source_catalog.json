@@ -1,0 +1,93 @@
+{
+  "09_中国工商银行_一手住房贷款_条件与材料.md": {
+    "institution": "中国工商银行",
+    "category": "住房贷款",
+    "publish_date": "未知",
+    "document_status": "公开业务指南，办理口径需核验",
+    "source_url": "https://www.icbc.com.cn/page/721853664213106689.html"
+  },
+  "10_中国工商银行_二手住房贷款_房屋权属.md": {
+    "institution": "中国工商银行",
+    "category": "住房贷款",
+    "publish_date": "未知",
+    "document_status": "公开业务指南，办理口径需核验",
+    "source_url": "https://www.bj.icbc.com.cn/page/721854738269503525.html"
+  },
+  "11_中国人民银行征信中心_个人信用报告查询.md": {
+    "institution": "中国人民银行征信中心",
+    "category": "征信查询",
+    "publish_date": "未知",
+    "document_status": "官方公开服务指引",
+    "source_url": "https://ipcrs.pbccrc.org.cn/html/help_center2.html"
+  },
+  "12_中国人民银行征信中心_信用报告错误与异议.md": {
+    "institution": "中国人民银行征信中心",
+    "category": "征信异议",
+    "publish_date": "2025-07-03",
+    "document_status": "官方公开服务指引",
+    "source_url": "https://www.pbccrc.org.cn/zxfw/gr/sm/20241029/2abafcdc89b945d09e64cc6a688e8930.html"
+  },
+  "13_郑州市公安局_屏幕共享诈骗应急止损.md": {
+    "institution": "郑州市公安局",
+    "category": "反诈与账户安全",
+    "publish_date": "2025-07-24",
+    "document_status": "官方公开反诈提示",
+    "source_url": "https://www.zhengzhou.gov.cn/news4/9490918.jhtml"
+  },
+  "14_深圳市公安局_96110反诈预警劝阻.md": {
+    "institution": "深圳市公安局",
+    "category": "反诈与账户安全",
+    "publish_date": "2026-10-16",
+    "document_status": "官方公开反诈提示",
+    "source_url": "https://ga.sz.gov.cn/JMHD/YWZSK/XJGL_ZS/content/post_13026457.html"
+  },
+  "15_个人住房贷款管理办法（试行）_正式文件.pdf": {
+    "institution": "国家金融监督管理总局、中国人民银行",
+    "category": "住房贷款",
+    "publish_date": "2026-08-28",
+    "document_status": "官方原文",
+    "source_url": "https://www.nfra.gov.cn/cn/view/pages/governmentDetail.html?docId=1270028&generaltype=1"
+  },
+  "16_征信业管理条例_国家行政法规库正式版.pdf": {
+    "institution": "国务院",
+    "category": "征信法规",
+    "publish_date": "2013-01-21",
+    "document_status": "官方原文",
+    "source_url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=362"
+  },
+  "17_中华人民共和国反电信网络诈骗法_官方全文.txt": {
+    "institution": "全国人民代表大会常务委员会",
+    "category": "反诈与账户安全",
+    "publish_date": "2022-09-02",
+    "document_status": "官方原文",
+    "source_url": "https://www.miit.gov.cn/jgsj/zfs/fl/art/2022/art_d30139b442a141f48f05775d8c0b3cee.html"
+  },
+  "20_中国工商银行_定期存款与提前支取指南.md": {
+    "institution": "中国工商银行",
+    "category": "个人存款",
+    "publish_date": "未知",
+    "document_status": "公开业务指南，办理口径需核验",
+    "source_url": "https://www.icbc.com.cn/page/721852502588030985.html"
+  },
+  "21_中国工商银行_消费投诉渠道与办理记录.md": {
+    "institution": "中国工商银行",
+    "category": "消费者权益保护",
+    "publish_date": "未知",
+    "document_status": "公开服务指南，办理口径需核验",
+    "source_url": "https://www.icbc.com.cn/HtmlPatch/ICBC/shouye/kehufuwu.htm"
+  },
+  "18_存款保险_保障范围与50万元限额.md": {
+    "institution": "国务院",
+    "category": "存款保险",
+    "publish_date": "2015-02-17",
+    "document_status": "依据公开法规整理，办理口径需核验",
+    "source_url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=419"
+  },
+  "19_银行保险消保_信息披露与个人信息保护.md": {
+    "institution": "原中国银行保险监督管理委员会",
+    "category": "消费者权益保护",
+    "publish_date": "2022-12",
+    "document_status": "依据公开法规整理，办理口径需核验",
+    "source_url": "https://www.moj.gov.cn/pub/sfbgw/flfggz/flfggzbmgz/202307/t20230705_482069.html"
+  }
+}
